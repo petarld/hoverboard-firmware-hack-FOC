@@ -358,7 +358,7 @@ int main(void) {
         cmdR = speed;
       #else 
         // ####### MIXER #######
-        mixerFcn(speed << 4, steer << 4, &cmdR, &cmdL);   // This function implements the equations above
+        mixerFn((int16_t)speed * 16, (int16_t)steer * 16, &cmdR, &cmdL);   // This function implements the equations above
       #endif
 
 
@@ -504,9 +504,17 @@ int main(void) {
         #if defined(DEBUG_SERIAL_PROTOCOL)
           process_debug();
         #else
+      #ifdef VARIANT_PWM
+          printf("in1:%i in2:%i pwm1:%i pwm2:%i cmdL:%i cmdR:%i BatADC:%i BatV:%i TempADC:%i Temp:%i \r\n",
+            #else
           printf("in1:%i in2:%i cmdL:%i cmdR:%i BatADC:%i BatV:%i TempADC:%i Temp:%i \r\n",
+            #endif
             input1[inIdx].raw,        // 1: INPUT1
             input2[inIdx].raw,        // 2: INPUT2
+          #ifdef VARIANT_PWM
+            pwm_captured_ch1_value,   // 3: INPUT1 PWM Captured
+            pwm_captured_ch2_value,   // 4: INPUT2 PWM Captured
+          #endif
             cmdL,                     // 3: output command: [-1000, 1000]
             cmdR,                     // 4: output command: [-1000, 1000]
             adc_buffer.batt1,         // 5: for battery voltage calibration
@@ -595,7 +603,6 @@ int main(void) {
       beepCount(0, 0, 0);
       backwardDrive = 0;
     }
-
 
     inactivity_timeout_counter++;
 

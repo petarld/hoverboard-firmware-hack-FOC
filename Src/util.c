@@ -920,8 +920,8 @@ void readInputRaw(void) {
     #endif
     #if defined(CONTROL_PWM_RIGHT)
     if (inIdx == CONTROL_PWM_RIGHT) {
-      input1[inIdx].raw = (pwm_captured_ch1_value - 500) * 2;
-      input2[inIdx].raw = (pwm_captured_ch2_value - 500) * 2;
+      input1[inIdx].raw = ((CLAMP(pwm_captured_ch1_value, 1000, 2000) - 1000) - 500) * 2;
+      input2[inIdx].raw = ((CLAMP(pwm_captured_ch2_value, 1000, 2000) - 1000) - 500) * 2;
     }
     #endif
 
@@ -1698,12 +1698,12 @@ void rateLimiter16(int16_t u, int16_t rate, int16_t *y) {
 }
 
 
-  /* mixerFcn(rtu_speed, rtu_steer, &rty_speedR, &rty_speedL); 
+  /* mixerFn(rtu_speed, rtu_steer, &rty_speedR, &rty_speedL); 
   * Inputs:       rtu_speed, rtu_steer                  = fixdt(1,16,4)
   * Outputs:      rty_speedR, rty_speedL                = int16_t
   * Parameters:   SPEED_COEFFICIENT, STEER_COEFFICIENT  = fixdt(0,16,14)
   */
-void mixerFcn(int16_t rtu_speed, int16_t rtu_steer, int16_t *rty_speedR, int16_t *rty_speedL) {
+void mixerFn(int16_t rtu_speed, int16_t rtu_steer, int16_t *rty_speedR, int16_t *rty_speedL) {
     int16_t prodSpeed;
     int16_t prodSteer;
     int32_t tmp;
